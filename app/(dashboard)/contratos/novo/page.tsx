@@ -42,7 +42,9 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { ArrowLeft, ArrowRight, Plus, Trash2, Check, Calculator, Lightbulb } from "lucide-react"
 import Link from "next/link"
-import type { Docente, Cadeira, NivelAcademico } from "@/types"
+import type { Docente, Cadeira, NivelAcademico, ContractTemplate } from "@/types"
+import { useEffect } from "react"
+import { toast } from "sonner"
 
 // Mock data
 const mockDocentes: Docente[] = [
@@ -103,6 +105,10 @@ export default function NovoContratoPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [addCadeiraOpen, setAddCadeiraOpen] = useState(false)
 
+  // Templates
+  const [templates, setTemplates] = useState<ContractTemplate[]>([])
+  const [loadingTemplates, setLoadingTemplates] = useState(true)
+
   // Step 1 data
   const [formData, setFormData] = useState({
     numero_processo: "",
@@ -111,7 +117,29 @@ export default function NovoContratoPage() {
     departamento_id: "",
     ano_lectivo: "2026",
     data_contrato: new Date().toISOString().split("T")[0],
+    template_id: "",
   })
+
+  // Fetch templates on mount
+  useEffect(() => {
+    async function fetchTemplates() {
+      try {
+        const res = await fetch("/api/templates")
+        if (!res.ok) throw new Error("Failed to fetch")
+        const data = await res.json()
+        setTemplates(data)
+        // Auto-select first template
+        if (data.length > 0) {
+          setFormData(prev => ({ ...prev, template_id: String(data[0]._id) }))
+        }
+      } catch {
+        toast.error("Erro ao carregar templates")
+      } finally {
+        setLoadingTemplates(false)
+      }
+    }
+    fetchTemplates()
+  }, [])
 
   // Step 2 data
   const [cadeirasContrato, setCadeirasContrato] = useState<CadeiraContrato[]>([])
@@ -362,12 +390,37 @@ export default function NovoContratoPage() {
                   required
                 />
               </Field>
+
+              <Field className="sm:col-span-2">
+                <FieldLabel>Template de Contrato *</FieldLabel>
+                <Select
+                  value={formData.template_id}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, template_id: value })
+                  }
+                  disabled={loadingTemplates}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={loadingTemplates ? "A carregar..." : "Seleccione o template"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templates.map((template) => (
+                      <SelectItem key={String(template._id)} value={String(template._id)}>
+                        {template.nome} (v{template.versao})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>
+                  Modelo de contrato a utilizar para gerar o PDF
+                </FieldDescription>
+              </Field>
             </FieldGroup>
 
             <div className="mt-8 flex justify-end">
               <Button
                 onClick={() => setStep(2)}
-                disabled={!formData.docente_id || !formData.assinante_id}
+                disabled={!formData.docente_id || !formData.assinante_id || !formData.template_id}
               >
                 Proximo
                 <ArrowRight className="ml-2 h-4 w-4" />

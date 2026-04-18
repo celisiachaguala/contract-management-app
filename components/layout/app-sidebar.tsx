@@ -15,6 +15,7 @@ import {
   DollarSign,
   ChevronDown,
   GraduationCap,
+  FileCode2,
 } from "lucide-react"
 import {
   Sidebar,
@@ -63,6 +64,11 @@ const mainNavItems = [
 
 const configNavItems = [
   {
+    title: "Templates",
+    href: "/configuracoes/templates",
+    icon: FileCode2,
+  },
+  {
     title: "Instituicao",
     href: "/configuracoes/instituicao",
     icon: Building2,
@@ -78,7 +84,7 @@ const configNavItems = [
     icon: UserCheck,
   },
   {
-    title: "Clausulas",
+    title: "Clausulas (Arquivo)",
     href: "/configuracoes/clausulas",
     icon: FileSignature,
   },

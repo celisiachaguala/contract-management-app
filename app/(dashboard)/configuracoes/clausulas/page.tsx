@@ -31,7 +31,9 @@ import {
   FieldLabel,
   FieldDescription,
 } from "@/components/ui/field"
-import { Plus, Pencil, Eye, FileSignature } from "lucide-react"
+import { Plus, Pencil, Eye, FileSignature, AlertTriangle } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import Link from "next/link"
 
 interface Clausula {
   id: string
@@ -146,11 +148,23 @@ export default function ClausulasPage() {
 
   return (
     <div className="space-y-6">
+      <Alert variant="destructive" className="mb-4 border-amber-500/50 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100 [&>svg]:text-amber-500">
+        <AlertTriangle className="h-4 w-4" />
+        <AlertTitle>Funcionalidade Arquivada</AlertTitle>
+        <AlertDescription>
+          O sistema de clausulas individuais foi substituido pelo novo sistema de{" "}
+          <Link href="/configuracoes/templates" className="font-medium underline underline-offset-4">
+            Templates de Contratos
+          </Link>
+          . Esta pagina e mantida apenas para consulta do historico.
+        </AlertDescription>
+      </Alert>
+
       <PageHeader
-        title="Clausulas"
-        description="Gestao das clausulas dos contratos"
+        title="Clausulas (Arquivo)"
+        description="Clausulas historicas - use Templates para novos contratos"
       >
-        <Button onClick={handleNew}>
+        <Button onClick={handleNew} variant="outline" disabled>
           <Plus className="mr-2 h-4 w-4" />
           Nova Clausula
         </Button>
